@@ -27,11 +27,12 @@
   </header>
 
   <!-- imageTargetSrc เก็บ 3 เป้าหมาย (0=แมว, 1=ปลา, 2=ประตูมิติ) และ maxTrack: 3 ติดตามพร้อมกัน -->
-  <a-scene mindar-image="imageTargetSrc: assets/cat-and-item.mind; maxTrack: 3"
+  <a-scene mindar-image="imageTargetSrc: assets/cat-fish-portal-v4.mind; maxTrack: 3"
            color-space="sRGB" renderer="colorManagement: true"
            vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
     <a-assets>
       <a-asset-item id="cat-model" src="assets/cute-cat-animated.glb"></a-asset-item>
+      <a-asset-item id="cat-model-portal" src="assets/cute-cat-animated.glb"></a-asset-item>
     </a-assets>
 
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
@@ -124,13 +125,13 @@
 
       <!-- ร่างวาร์ปของวันนะแมวที่จะโผล่ออกมาจากประตูมิติเมื่อส่องพร้อมการ์ดแมว! -->
       <a-entity id="portal-cat-wrap" visible="false" position="0 0 0.05" rotation="0 0 0" scale="0.02 0.02 0.02">
-        <a-gltf-model id="portal-cat-entity" src="#cat-model"
+        <a-gltf-model id="portal-cat-entity" src="#cat-model-portal"
                       position="0 -0.32 0.08" rotation="0 180 0" scale="0.65 0.65 0.65"
                       animation-mixer="clip: jump; loop: repeat"></a-gltf-model>
       </a-entity>
     </a-entity>
   </a-scene>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

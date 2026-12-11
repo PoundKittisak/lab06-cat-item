@@ -9,54 +9,71 @@
       font: 1rem system-ui, sans-serif; color: #182439; background: #f8fafc; }
     h1 { margin: 0 0 6px; }
     p { margin: 0 0 14px; color: #475569; }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-    .controls button { padding: 8px 14px; border: 1px solid #cbd5e1; border-radius: 8px;
-      background: white; cursor: pointer; font: inherit; font-weight: 600; color: #1e293b; }
-    .controls button.off { background: #e2e8f0; color: #64748b; text-decoration: line-through; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .bar a, .bar button { padding: 8px 14px; border: 1px solid #cbd5e1; border-radius: 8px;
+      background: white; cursor: pointer; font: inherit; font-weight: 600; color: #1e293b; text-decoration: none; font-size: 0.92rem; }
+    .bar a { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    .bar button.active { background: #1e293b; color: white; border-color: #1e293b; }
     main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 28px; }
     figure { margin: 0; background: white; padding: 12px; border-radius: 12px; box-shadow: 0 2px 10px #00000010; }
-    figure.hidden img { visibility: hidden; }
-    figcaption { margin-bottom: 8px; font-weight: 700; }
+    figure.hidden { display: none; }
+    figcaption { margin-bottom: 8px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+    figcaption a { font-size: 0.85rem; color: #2563eb; text-decoration: none; }
     img { display: block; width: 100%; height: auto; border-radius: 6px; }
     @page { size: A4 landscape; margin: 10mm; }
     @media print {
       body { margin: 0; padding: 0; background: white; }
-      h1, p, .controls { display: none; }
+      h1, p, .bar, figcaption a { display: none; }
       main { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8mm; }
-      figure { box-shadow: none; padding: 0; break-inside: avoid; }
-      figure.hidden img { visibility: visible; }
+      figure { box-shadow: none; padding: 0; break-inside: avoid; display: block !important; }
       img { max-width: 100%; max-height: 140mm; width: auto; height: auto; }
     }
   </style>
 </head>
 <body>
   <h1>การ์ดวันนะแมว · ปลา · ประตูมิติวาร์ป</h1>
-  <p>กดปุ่มด้านล่างเพื่อซ่อน/แสดงการ์ดแต่ละใบเวลาทดสอบบนจอเดียว หรือพิมพ์ตัดแยกได้เลย</p>
-  <div class="controls">
-    <button type="button" data-card="card-cat">ซ่อน/แสดง การ์ด 1 (แมว)</button>
-    <button type="button" data-card="card-fish">ซ่อน/แสดง การ์ด 2 (ปลา)</button>
-    <button type="button" data-card="card-portal">ซ่อน/แสดง การ์ด 3 (ประตูมิติวาร์ป)</button>
+  <p>เลือกเปิดแยกทีละแท็บ หรือเลือกชุดการ์ดที่ต้องการแสดงบนหน้าจอนี้ได้เลย</p>
+
+  <div class="bar">
+    <a href="card1-cat.html" target="_blank">เปิดการ์ด 1 เดี่ยว ↗</a>
+    <a href="card2-fish.html" target="_blank">เปิดการ์ด 2 เดี่ยว ↗</a>
+    <a href="card3-portal.html" target="_blank">เปิดการ์ด 3 เดี่ยว ↗</a>
   </div>
+
+  <div class="bar" id="presets">
+    <button type="button" data-show="card-cat,card-fish,card-portal" class="active">แสดงครบ 3 ใบ</button>
+    <button type="button" data-show="card-cat">ใบที่ 1 (แมวอย่างเดียว)</button>
+    <button type="button" data-show="card-fish">ใบที่ 2 (ปลาอย่างเดียว)</button>
+    <button type="button" data-show="card-portal">ใบที่ 3 (ประตูมิติอย่างเดียว)</button>
+    <button type="button" data-show="card-cat,card-fish">คู่ แมว + ปลา</button>
+    <button type="button" data-show="card-cat,card-portal">คู่ แมว + ประตูมิติ</button>
+  </div>
+
   <main>
     <figure id="card-cat">
-      <figcaption>ใบที่ 1 · วันนะแมว</figcaption>
+      <figcaption>ใบที่ 1 · วันนะแมว <a href="card1-cat.html" target="_blank">เปิดใบเดียว</a></figcaption>
       <img src="assets/cat-card.png" alt="ภาพเป้าหมายสำหรับการ์ดแมว">
     </figure>
     <figure id="card-fish">
-      <figcaption>ใบที่ 2 · ไอเท็มปลา (ลอย + วงแหวนฟ้า)</figcaption>
+      <figcaption>ใบที่ 2 · ไอเท็มปลา <a href="card2-fish.html" target="_blank">เปิดใบเดียว</a></figcaption>
       <img src="assets/item-card.png" alt="ภาพเป้าหมายสำหรับการ์ดไอเท็มปลา">
     </figure>
     <figure id="card-portal">
-      <figcaption>ใบที่ 3 · ประตูมิติวาร์ป (วาร์ปข้ามการ์ด!)</figcaption>
-      <img src="assets/portal-card.png" alt="ภาพเป้าหมายสำหรับการ์ดประตูมิติวาร์ป">
+      <figcaption>ใบที่ 3 · ประตูมิติวาร์ป <a href="card3-portal.html" target="_blank">เปิดใบเดียว</a></figcaption>
+      <img src="assets/portal-card-v4.png" alt="ภาพเป้าหมายสำหรับการ์ดประตูมิติวาร์ป">
     </figure>
   </main>
+
   <script>
-    document.querySelectorAll('.controls button').forEach((btn) => {
+    const cards = ['card-cat', 'card-fish', 'card-portal'];
+    const buttons = document.querySelectorAll('#presets button');
+    buttons.forEach((btn) => {
       btn.addEventListener('click', () => {
-        const fig = document.getElementById(btn.dataset.card);
-        const hidden = fig.classList.toggle('hidden');
-        btn.classList.toggle('off', hidden);
+        const showSet = new Set(btn.dataset.show.split(','));
+        cards.forEach((id) => {
+          document.getElementById(id).classList.toggle('hidden', !showSet.has(id));
+        });
+        buttons.forEach((b) => b.classList.toggle('active', b === btn));
       });
     });
   </script>

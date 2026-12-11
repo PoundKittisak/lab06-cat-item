@@ -1,30 +1,31 @@
 const scene = document.querySelector('a-scene');
 const catTarget = document.querySelector('#cat-target');
 const itemTarget = document.querySelector('#item-target');
-const starTarget = document.querySelector('#star-target');
+const portalTarget = document.querySelector('#portal-target');
 const catMotion = document.querySelector('#cat-motion');
-const catSpin = document.querySelector('#cat-spin');
+const catWarp = document.querySelector('#cat-warp');
 const catEntity = document.querySelector('#cat-entity');
 const powerRing = document.querySelector('#power-ring');
-const starAura = document.querySelector('#star-aura');
+const catPortalAura = document.querySelector('#cat-portal-aura');
+const portalCatWrap = document.querySelector('#portal-cat-wrap');
 const catStatus = document.querySelector('#cat-status');
 const itemStatus = document.querySelector('#item-status');
-const starStatus = document.querySelector('#star-status');
+const portalStatus = document.querySelector('#portal-status');
 const message = document.querySelector('#message');
 
 const demoMode = new URLSearchParams(location.search).has('demo');
 // เก็บสถานะการ์ดทั้ง 3 ใบแยกกัน ทำให้ส่องใบไหนก่อนก็ได้
-const state = { catSeen: false, itemSeen: false, starSeen: false };
+const state = { catSeen: false, itemSeen: false, portalSeen: false };
 let powered = false;
-let magic = false;
+let warping = false;
 let currentClip = 'tail_wag';
 
 function shouldPowerCat() {
   return state.catSeen && state.itemSeen;
 }
 
-function shouldMagicCat() {
-  return state.catSeen && state.starSeen;
+function shouldWarpCat() {
+  return state.catSeen && state.portalSeen;
 }
 
 function setCatClip(clipName) {
@@ -35,11 +36,11 @@ function setCatClip(clipName) {
 
 function render() {
   const nextPowered = demoMode ? state.catSeen && state.itemSeen : shouldPowerCat();
-  const nextMagic = shouldMagicCat();
+  const nextWarping = shouldWarpCat();
 
   catStatus.textContent = state.catSeen ? 'พบแล้ว' : 'ยังไม่พบ';
   itemStatus.textContent = state.itemSeen ? 'พบแล้ว' : 'ยังไม่พบ';
-  starStatus.textContent = state.starSeen ? 'พบแล้ว' : 'ยังไม่พบ';
+  portalStatus.textContent = state.portalSeen ? 'พบแล้ว' : 'ยังไม่พบ';
 
   // เอฟเฟกต์การ์ดใบที่ 2 (ปลา): วงแหวนสีฟ้า + แมวลอยขึ้นลง
   if (nextPowered !== powered) {
@@ -57,58 +58,85 @@ function render() {
     }
   }
 
-  // เอฟเฟกต์การ์ดใบที่ 3 (ดาวเวทมนตร์): ออร่าดาวหมุน + แมวขยายตัวและหมุนโชว์ 360 องศา
-  if (nextMagic !== magic) {
-    magic = nextMagic;
-    starAura.setAttribute('visible', magic);
+  // เอฟเฟกต์การ์ดใบที่ 3 (ประตูมิติวาร์ป): ดูดวันนะแมวเข้าประตูฝั่งการ์ด 1 แล้ววาร์ปโผล่ออกมาที่การ์ด 3 สลับไปมา!
+  if (nextWarping !== warping) {
+    warping = nextWarping;
+    catPortalAura.setAttribute('visible', warping);
+    portalCatWrap.setAttribute('visible', warping);
 
-    if (magic) {
-      catSpin.setAttribute('animation__spin', {
-        property: 'rotation', from: '0 0 0', to: '0 360 0',
-        dur: 2000, loop: true, easing: 'linear'
+    if (warping) {
+      // การ์ด 1: วันนะแมวหมุนควงสว่านและย่อตัวถูกดูดเข้าประตูมิติแล้วกลับออกมา
+      catWarp.setAttribute('animation__warpscale', {
+        property: 'scale', from: '1 1 1', to: '0.02 0.02 0.02',
+        dur: 1200, dir: 'alternate', loop: true, easing: 'easeInOutCubic'
       });
-      catSpin.setAttribute('animation__grow', {
-        property: 'scale', from: '1 1 1', to: '1.3 1.3 1.3',
-        dur: 450, dir: 'alternate', loop: true, easing: 'easeInOutSine'
+      catWarp.setAttribute('animation__warpspin', {
+        property: 'rotation', from: '0 0 0', to: '0 720 0',
+        dur: 1200, dir: 'alternate', loop: true, easing: 'easeInOutCubic'
+      });
+      catWarp.setAttribute('animation__warpz', {
+        property: 'position', from: '0 0 0', to: '0 0 -0.14',
+        dur: 1200, dir: 'alternate', loop: true, easing: 'easeInOutCubic'
+      });
+
+      // การ์ด 3: ร่างวาร์ปของวันนะแมวพุ่งออกมาจากประตูมิติสลับจังหวะกับการ์ด 1
+      portalCatWrap.setAttribute('animation__emerge_scale', {
+        property: 'scale', from: '0.02 0.02 0.02', to: '1 1 1',
+        dur: 1200, dir: 'alternate', loop: true, easing: 'easeInOutCubic'
+      });
+      portalCatWrap.setAttribute('animation__emerge_spin', {
+        property: 'rotation', from: '0 -720 0', to: '0 0 0',
+        dur: 1200, dir: 'alternate', loop: true, easing: 'easeInOutCubic'
+      });
+      portalCatWrap.setAttribute('animation__emerge_z', {
+        property: 'position', from: '0 0 -0.1', to: '0 0 0.15',
+        dur: 1200, dir: 'alternate', loop: true, easing: 'easeInOutCubic'
       });
     } else {
-      catSpin.removeAttribute('animation__spin');
-      catSpin.removeAttribute('animation__grow');
-      catSpin.setAttribute('rotation', '0 0 0');
-      catSpin.setAttribute('scale', '1 1 1');
+      catWarp.removeAttribute('animation__warpscale');
+      catWarp.removeAttribute('animation__warpspin');
+      catWarp.removeAttribute('animation__warpz');
+      catWarp.setAttribute('scale', '1 1 1');
+      catWarp.setAttribute('rotation', '0 0 0');
+      catWarp.setAttribute('position', '0 0 0');
+
+      portalCatWrap.removeAttribute('animation__emerge_scale');
+      portalCatWrap.removeAttribute('animation__emerge_spin');
+      portalCatWrap.removeAttribute('animation__emerge_z');
+      portalCatWrap.setAttribute('scale', '0.02 0.02 0.02');
+      portalCatWrap.setAttribute('rotation', '0 0 0');
+      portalCatWrap.setAttribute('position', '0 0 0.05');
     }
   }
 
-  // เลือกท่าอนิเมชันจริงของวันนะแมวตามพลังที่ได้
-  if (powered) {
+  // เลือกท่าอนิเมชันจริงของวันนะแมว
+  if (powered || warping) {
     setCatClip('jump');
-  } else if (magic) {
-    setCatClip('walk');
   } else {
     setCatClip('tail_wag');
   }
 
   // อัปเดตสีและข้อความบนแถบสถานะ
-  message.classList.remove('powered', 'magic', 'mega');
-  if (powered && magic) {
+  message.classList.remove('powered', 'warp', 'mega');
+  if (powered && warping) {
     message.classList.add('mega');
-    message.textContent = 'วันนะแมวร่างสุดยอด! พลังปลา + ดาวเวทมนตร์! 🌟🐟✨';
+    message.textContent = 'วันนะแมววาร์ปข้ามมิติ + พลังปลาสุดยอด! 🌀🐟✨';
+  } else if (warping) {
+    message.classList.add('warp');
+    message.textContent = 'เปิดประตูมิติ! วันนะแมวกำลังวาร์ปข้ามการ์ด! 🌀⚡';
   } else if (powered) {
     message.classList.add('powered');
     message.textContent = 'วันนะแมวได้พลังปลาแล้ว! 🐟✨';
-  } else if (magic) {
-    message.classList.add('magic');
-    message.textContent = 'วันนะแมวได้พลังดาวเวทมนตร์ หมุนตัวขยายร่าง! 🌟';
   } else if (state.catSeen) {
-    message.textContent = 'วันนะแมวรอไอเท็ม · ขยับการ์ดปลาหรือการ์ดดาวเข้ากล้อง';
-  } else if (state.itemSeen && state.starSeen) {
-    message.textContent = 'พบปลาและดาว · ขยับการ์ดแมวเข้ากล้องเพื่อรวมพลัง!';
+    message.textContent = 'วันนะแมวรอการ์ด · ขยับการ์ดปลาหรือประตูมิติเข้ากล้อง';
+  } else if (state.itemSeen && state.portalSeen) {
+    message.textContent = 'พบปลาและประตูมิติ · ขยับการ์ดแมวเข้ากล้องเพื่อวาร์ป!';
   } else if (state.itemSeen) {
     message.textContent = 'พบไอเท็มปลา · ขยับการ์ดแมวเข้ากล้อง';
-  } else if (state.starSeen) {
-    message.textContent = 'พบดาวเวทมนตร์ · ขยับการ์ดแมวเข้ากล้อง';
+  } else if (state.portalSeen) {
+    message.textContent = 'เปิดประตูมิติรอแล้ว · ขยับการ์ดแมวเข้ากล้องเพื่อวาร์ป!';
   } else {
-    message.textContent = 'ส่องการ์ดแมว การ์ดปลา หรือการ์ดดาวเวทมนตร์';
+    message.textContent = 'ส่องการ์ดแมว การ์ดปลา หรือการ์ดประตูมิติ';
   }
 }
 
@@ -125,7 +153,7 @@ function watchTarget(target, key) {
 
 watchTarget(catTarget, 'catSeen');
 watchTarget(itemTarget, 'itemSeen');
-watchTarget(starTarget, 'starSeen');
+watchTarget(portalTarget, 'portalSeen');
 scene.addEventListener('arReady', render);
 scene.addEventListener('arError', () => {
   message.textContent = 'เปิด AR ไม่ได้ · ตรวจสิทธิ์กล้องและพาธไฟล์ .mind';

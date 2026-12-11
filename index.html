@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>วันนะแมว AR · การ์ดปลา & ดาวเวทมนตร์</title>
+  <title>วันนะแมว AR · ปลา & ประตูมิติวาร์ป</title>
   <!-- โหลดตามลำดับ A-Frame สร้างฉาก 3D, MindAR ติดตามภาพ และ aframe-extras เล่นคลิปใน GLB -->
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
@@ -11,24 +11,22 @@
   <style>
     body { margin: 0; font: 1rem system-ui, sans-serif; }
     .hud { position: fixed; inset: 12px 12px auto; z-index: 3; padding: 12px 16px;
-      border-radius: 12px; color: white; background: #182439eb; pointer-events: none; }
-    h1 { margin: 0 0 6px; font-size: 1.1rem; }
-    p { margin: 4px 0; font-size: 0.95rem; }
+      border-radius: 12px; color: white; background: #12172beb; pointer-events: none; }
+    h1 { margin: 0 0 6px; font-size: 1.08rem; }
+    p { margin: 4px 0; font-size: 0.94rem; }
     .powered { color: #67f3ff; font-weight: 700; }
-    .magic { color: #ff8fe0; font-weight: 700; }
+    .warp { color: #7dff9b; font-weight: 700; }
     .mega { color: #ffe26a; font-weight: 700; }
   </style>
 </head>
 <body>
   <header class="hud">
-    <h1>วันนะแมว AR กับการ์ดปลา & ดาวเวทมนตร์</h1>
-    <!-- app.js ใช้ id ด้านล่างเพื่ออัปเดตสถานะการ์ดทั้ง 3 ใบและข้อความบนจอ -->
-    <p>แมว <b id="cat-status">ยังไม่พบ</b> · ปลา <b id="item-status">ยังไม่พบ</b> · ดาว <b id="star-status">ยังไม่พบ</b></p>
+    <h1>วันนะแมว AR · การ์ดปลา & ประตูมิติวาร์ป</h1>
+    <p>แมว <b id="cat-status">ยังไม่พบ</b> · ปลา <b id="item-status">ยังไม่พบ</b> · ประตูมิติ <b id="portal-status">ยังไม่พบ</b></p>
     <p id="message" role="status" aria-live="polite">กำลังเปิดกล้อง…</p>
   </header>
 
-  <!-- imageTargetSrc ชี้ไปที่ไฟล์ .mind ที่คอมไพล์ภาพทั้งสามใบไว้ด้วยกัน (0=แมว, 1=ปลา, 2=ดาว)
-       maxTrack: 3 ให้ MindAR ติดตามสามใบพร้อมกันได้ -->
+  <!-- imageTargetSrc เก็บ 3 เป้าหมาย (0=แมว, 1=ปลา, 2=ประตูมิติ) และ maxTrack: 3 ติดตามพร้อมกัน -->
   <a-scene mindar-image="imageTargetSrc: assets/cat-and-item.mind; maxTrack: 3"
            color-space="sRGB" renderer="colorManagement: true"
            vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
@@ -44,8 +42,8 @@
     <a-entity id="cat-target" mindar-image-target="targetIndex: 0">
       <!-- cat-motion ใช้ลอยขึ้นลงเมื่อได้พลังปลา -->
       <a-entity id="cat-motion">
-        <!-- cat-spin ใช้หมุนและขยายตัวเมื่อได้พลังดาวเวทมนตร์ -->
-        <a-entity id="cat-spin" scale="1 1 1">
+        <!-- cat-warp ใช้หมุนดูดเข้าประตูมิติเมื่อเปิดวาร์ป -->
+        <a-entity id="cat-warp" position="0 0 0" rotation="0 0 0" scale="1 1 1">
           <a-gltf-model id="cat-entity" src="#cat-model"
                         position="0 -0.32 0.05" rotation="0 180 0" scale="0.65 0.65 0.65"
                         animation-mixer="clip: tail_wag; loop: repeat"></a-gltf-model>
@@ -56,15 +54,15 @@
                 radius-inner="0.36" radius-outer="0.43"
                 material="shader: flat; color: #00e5ff; side: double"></a-ring>
 
-        <!-- ออร่าดาวเวทมนตร์สีชมพู-ทอง หมุนรอบตัวแมว (แสดงเมื่อส่องการ์ดใบที่ 3) -->
-        <a-entity id="star-aura" visible="false" position="0 0 0.06"
-                  animation="property: rotation; from: 0 0 0; to: 0 0 360; dur: 2200; loop: true; easing: linear">
-          <a-ring radius-inner="0.47" radius-outer="0.53"
-                  material="shader: flat; color: #ff2ea6; side: double"></a-ring>
-          <a-octahedron position="0.50 0 0.08" radius="0.075" material="shader: flat; color: #ffd447"></a-octahedron>
-          <a-octahedron position="-0.50 0 0.08" radius="0.075" material="shader: flat; color: #ffd447"></a-octahedron>
-          <a-octahedron position="0 0.50 0.08" radius="0.075" material="shader: flat; color: #ff4dc4"></a-octahedron>
-          <a-octahedron position="0 -0.50 0.08" radius="0.075" material="shader: flat; color: #00e5ff"></a-octahedron>
+        <!-- ประตูมิติฝั่งการ์ดแมว (เปิดขึ้นตอนวาร์ปข้ามไปการ์ดใบที่ 3) -->
+        <a-entity id="cat-portal-aura" visible="false" position="0 0 0.015">
+          <a-circle radius="0.34" material="shader: flat; color: #12002b; opacity: 0.85; side: double"></a-circle>
+          <a-torus radius="0.40" radius-tubular="0.024" material="shader: flat; color: #9d4edd"
+                   animation="property: rotation; from: 0 0 0; to: 0 0 360; dur: 1100; loop: true; easing: linear"></a-torus>
+          <a-torus radius="0.30" radius-tubular="0.018" material="shader: flat; color: #00f5ff"
+                   animation="property: rotation; from: 0 0 0; to: 0 0 -360; dur: 850; loop: true; easing: linear"></a-torus>
+          <a-ring radius-inner="0.18" radius-outer="0.23" material="shader: flat; color: #39ff14; side: double"
+                  animation="property: scale; from: 0.85 0.85 1; to: 1.15 1.15 1; dur: 500; dir: alternate; loop: true; easing: easeInOutSine"></a-ring>
         </a-entity>
       </a-entity>
     </a-entity>
@@ -73,29 +71,22 @@
     <a-entity id="item-target" mindar-image-target="targetIndex: 1">
       <a-entity id="fish-model" position="0 0 0.14"
                 animation="property: position; from: 0 -0.04 0.14; to: 0 0.06 0.14; dur: 900; dir: alternate; loop: true; easing: easeInOutSine">
-        <!-- ลำตัวปลาสีทอง -->
         <a-sphere scale="0.25 0.145 0.095" material="color: #ffb833; roughness: 0.35; metalness: 0.15"></a-sphere>
-        <!-- แถบลายปลาน่ารัก -->
         <a-cylinder position="0.02 0 0" radius="0.098" height="0.04" rotation="0 0 90" scale="1.42 1 0.96"
                     material="color: #ff922b; roughness: 0.4"></a-cylinder>
-        <!-- หางปลาส่ายไปมา -->
         <a-entity position="-0.22 0 0"
                   animation="property: rotation; from: 0 -25 0; to: 0 25 0; dur: 280; dir: alternate; loop: true; easing: easeInOutSine">
           <a-cone position="-0.09 0 0" rotation="0 0 -90" radius-bottom="0.12" radius-top="0.01" height="0.2"
                   material="color: #ff9f1c"></a-cone>
         </a-entity>
-        <!-- ครีบหลังสีส้มแดง -->
         <a-cone position="0.01 0.15 0" rotation="0 0 22" radius-bottom="0.075" radius-top="0.005" height="0.13"
                 material="color: #e04f3e"></a-cone>
-        <!-- ครีบข้างซ้าย-ขวา -->
         <a-cone position="0.03 -0.02 0.09" rotation="55 0 35" radius-bottom="0.05" radius-top="0.005" height="0.11"
                 material="color: #e04f3e"></a-cone>
         <a-cone position="0.03 -0.02 -0.09" rotation="-55 0 35" radius-bottom="0.05" radius-top="0.005" height="0.11"
                 material="color: #e04f3e"></a-cone>
-        <!-- ครีบท้อง -->
         <a-cone position="-0.05 -0.14 0" rotation="0 0 155" radius-bottom="0.04" radius-top="0.005" height="0.08"
                 material="color: #e04f3e"></a-cone>
-        <!-- ดวงตาปลาสองข้าง -->
         <a-sphere position="0.15 0.04 0.075" radius="0.026" material="color: #101b29"></a-sphere>
         <a-sphere position="0.16 0.048 0.092" radius="0.01" material="shader: flat; color: #ffffff"></a-sphere>
         <a-sphere position="0.15 0.04 -0.075" radius="0.026" material="color: #101b29"></a-sphere>
@@ -103,19 +94,39 @@
       </a-entity>
     </a-entity>
 
-    <!-- targetIndex: 2 การ์ดใบที่ 3 ดาวเวทมนตร์ (แสดงคริสตัลดาวหมุนพร้อมวงแหวน) -->
-    <a-entity id="star-target" mindar-image-target="targetIndex: 2">
-      <a-entity position="0 0 0.16"
-                animation="property: position; from: 0 -0.04 0.16; to: 0 0.08 0.16; dur: 800; dir: alternate; loop: true; easing: easeInOutSine">
-        <!-- ดาว 3D สองชั้นหมุนสวนกัน -->
-        <a-octahedron radius="0.16" material="color: #ffd447; emissive: #ff9900; emissiveIntensity: 0.35"
-                      animation="property: rotation; from: 0 0 0; to: 360 360 0; dur: 2600; loop: true; easing: linear"></a-octahedron>
-        <a-octahedron radius="0.16" rotation="45 45 45" material="color: #ff2ea6; emissive: #d9007a; emissiveIntensity: 0.3"
-                      animation="property: rotation; from: 45 45 45; to: -315 405 45; dur: 2600; loop: true; easing: linear"></a-octahedron>
-        <!-- วงแหวนแสงสีฟ้าหมุนรอบดาว -->
-        <a-torus radius="0.24" radius-tubular="0.016"
-                 material="shader: flat; color: #00e5ff"
-                 animation="property: rotation; from: 60 0 0; to: 60 360 360; dur: 1800; loop: true; easing: linear"></a-torus>
+    <!-- targetIndex: 2 การ์ดใบที่ 3 ประตูมิติวาร์ป (Dimensional Portal) -->
+    <a-entity id="portal-target" mindar-image-target="targetIndex: 2">
+      <!-- วังวนประตูมิติ 3D หมุนหลายชั้น -->
+      <a-entity id="portal-vortex" position="0 0 0.04">
+        <a-circle radius="0.37" material="shader: flat; color: #0c0022; opacity: 0.92; side: double"></a-circle>
+        <!-- วงแหวนพลังงานชั้นนอกสีฟ้าไซเบอร์ -->
+        <a-torus radius="0.41" radius-tubular="0.026" material="shader: flat; color: #00f5ff"
+                 animation="property: rotation; from: 0 0 0; to: 0 0 360; dur: 1400; loop: true; easing: linear"></a-torus>
+        <!-- วงแหวนพลาสมาชั้นกลางสีม่วงหมุนสวนทาง -->
+        <a-torus radius="0.32" radius-tubular="0.022" material="shader: flat; color: #9d4edd"
+                 animation="property: rotation; from: 15 0 0; to: 15 0 -360; dur: 1000; loop: true; easing: linear"></a-torus>
+        <!-- วงแหวนวาร์ปสีเขียวนีออนเต้นเป็นจังหวะ -->
+        <a-torus radius="0.22" radius-tubular="0.016" material="shader: flat; color: #39ff14"
+                 animation="property: scale; from: 0.85 0.85 1; to: 1.15 1.15 1; dur: 600; dir: alternate; loop: true; easing: easeInOutSine"></a-torus>
+        <!-- แกนกลางสีชมพูเรืองแสง -->
+        <a-ring radius-inner="0.07" radius-outer="0.12" position="0 0 0.02"
+                material="shader: flat; color: #ff0096; side: double"
+                animation="property: rotation; from: 0 0 0; to: 0 0 360; dur: 700; loop: true; easing: linear"></a-ring>
+        <!-- เศษพลังงานวาร์ปหมุนรอบปากประตู -->
+        <a-entity position="0 0 0.06"
+                  animation="property: rotation; from: 0 0 0; to: 0 0 -360; dur: 1900; loop: true; easing: linear">
+          <a-octahedron position="0.46 0 0" radius="0.05" material="shader: flat; color: #39ff14"></a-octahedron>
+          <a-octahedron position="-0.46 0 0" radius="0.05" material="shader: flat; color: #00f5ff"></a-octahedron>
+          <a-octahedron position="0 0.46 0" radius="0.05" material="shader: flat; color: #ff0096"></a-octahedron>
+          <a-octahedron position="0 -0.46 0" radius="0.05" material="shader: flat; color: #c77dff"></a-octahedron>
+        </a-entity>
+      </a-entity>
+
+      <!-- ร่างวาร์ปของวันนะแมวที่จะโผล่ออกมาจากประตูมิติเมื่อส่องพร้อมการ์ดแมว! -->
+      <a-entity id="portal-cat-wrap" visible="false" position="0 0 0.05" rotation="0 0 0" scale="0.02 0.02 0.02">
+        <a-gltf-model id="portal-cat-entity" src="#cat-model"
+                      position="0 -0.32 0.08" rotation="0 180 0" scale="0.65 0.65 0.65"
+                      animation-mixer="clip: jump; loop: repeat"></a-gltf-model>
       </a-entity>
     </a-entity>
   </a-scene>
